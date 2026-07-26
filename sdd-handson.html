@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec Kit ハンズオン</title>
+<style>
+  :root {
+    --paper: #f5f6f9; --panel: #ffffff; --ink: #191d23; --ink-soft: #545f6d;
+    --rule: #dde1e8; --accent: #274b78; --accent-2: #3f6ea5; --accent-tint: #e9eef5;
+    --warn: #8f5411; --warn-tint: #f6ecdb; --warn-rule: #e3c896;
+    --ok: #2f6b47; --ok-tint: #e7f1ea; --ok-rule: #b9d8c5;
+    --term-bg: #10151b; --term-ink: #d7e2ef; --term-dim: #7d8ea3; --term-accent: #7fb0e6; --term-cmd: #a5d6a7;
+    --grid: rgba(39, 75, 120, 0.06);
+    --shadow: 0 1px 2px rgba(25,29,35,.04), 0 8px 28px rgba(25,29,35,.06);
+    --sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #12161b; --panel: #1a1f26; --ink: #e8ebf0; --ink-soft: #9aa5b3;
+      --rule: #2b323c; --accent: #7fa8d8; --accent-2: #9cbde3; --accent-tint: #1b2531;
+      --warn: #e0a867; --warn-tint: #241d12; --warn-rule: #4a3a1f;
+      --ok: #7fc79b; --ok-tint: #152218; --ok-rule: #274435;
+      --term-bg: #0c1015; --term-ink: #d7e2ef; --term-dim: #6c7d92; --term-accent: #7fb0e6; --term-cmd: #9ccc9f;
+      --grid: rgba(127, 168, 216, 0.07);
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --paper: #f5f6f9; --panel: #ffffff; --ink: #191d23; --ink-soft: #545f6d;
+    --rule: #dde1e8; --accent: #274b78; --accent-2: #3f6ea5; --accent-tint: #e9eef5;
+    --warn: #8f5411; --warn-tint: #f6ecdb; --warn-rule: #e3c896;
+    --ok: #2f6b47; --ok-tint: #e7f1ea; --ok-rule: #b9d8c5;
+    --term-bg: #10151b; --term-ink: #d7e2ef; --term-dim: #7d8ea3; --term-accent: #7fb0e6; --term-cmd: #a5d6a7;
+    --grid: rgba(39,75,120,.06); --shadow: 0 1px 2px rgba(25,29,35,.04), 0 8px 28px rgba(25,29,35,.06);
+  }
+  :root[data-theme="dark"] {
+    --paper: #12161b; --panel: #1a1f26; --ink: #e8ebf0; --ink-soft: #9aa5b3;
+    --rule: #2b323c; --accent: #7fa8d8; --accent-2: #9cbde3; --accent-tint: #1b2531;
+    --warn: #e0a867; --warn-tint: #241d12; --warn-rule: #4a3a1f;
+    --ok: #7fc79b; --ok-tint: #152218; --ok-rule: #274435;
+    --term-bg: #0c1015; --term-ink: #d7e2ef; --term-dim: #6c7d92; --term-accent: #7fb0e6; --term-cmd: #9ccc9f;
+    --grid: rgba(127,168,216,.07); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--sans); line-height: 1.72; -webkit-font-smoothing: antialiased;
+    font-feature-settings: "palt" 1;
+  }
+  .sheet { max-width: 840px; margin: 0 auto; padding: clamp(28px,5vw,60px) clamp(20px,5vw,56px) 72px; }
+
+  header {
+    position: relative; padding: 30px; border: 1px solid var(--rule); border-radius: 14px;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 22px 22px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 22px 22px,
+      var(--panel);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  header::before { content:""; position:absolute; inset:0 auto 0 0; width:5px; background: linear-gradient(var(--accent), var(--accent-2)); }
+  .eyebrow {
+    font-family: var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color: var(--accent); margin:0 0 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .eyebrow .dot { width:6px; height:6px; border-radius:50%; background: var(--accent); }
+  h1 { font-size: clamp(24px,4.2vw,34px); line-height:1.28; letter-spacing:-.01em; margin:0 0 10px; text-wrap:balance; font-weight:800; }
+  .dek { font-size: clamp(15px,2.2vw,17px); color: var(--ink-soft); margin:0; max-width:62ch; }
+  .meta-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .chip {
+    font-family: var(--mono); font-size:11.5px; color: var(--accent);
+    background: var(--accent-tint); border:1px solid var(--rule); border-radius:999px; padding:4px 12px;
+  }
+
+  /* prereq band */
+  .prereq {
+    margin-top:18px; border:1px solid var(--rule); border-radius:12px; background: var(--panel);
+    padding:18px 20px; box-shadow: var(--shadow);
+  }
+  .prereq h3 { margin:0 0 10px; font-size:14px; font-family: var(--mono); color: var(--accent); letter-spacing:.04em; }
+  .prereq ul { margin:0; padding-left:0; list-style:none; display:grid; gap:6px; }
+  .prereq li { font-size:14px; padding-left:22px; position:relative; }
+  .prereq li::before { content:"▪"; position:absolute; left:4px; color: var(--accent-2); }
+  .prereq code { font-family: var(--mono); font-size:12.5px; background: var(--accent-tint); color: var(--accent); padding:1px 6px; border-radius:4px; }
+
+  /* stages */
+  .stage { margin-top: 34px; }
+  .stage-head { display:flex; align-items:baseline; gap:14px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--rule); }
+  .stage-badge {
+    font-family: var(--mono); font-weight:700; font-size:13px; color: var(--panel);
+    background: var(--accent); border-radius:8px; padding:4px 10px; white-space:nowrap; align-self:center;
+  }
+  .stage-head h2 { font-size: clamp(18px,2.8vw,21px); margin:0; font-weight:750; letter-spacing:-.005em; }
+  .stage-head .time { margin-left:auto; font-family: var(--mono); font-size:12px; color: var(--ink-soft); align-self:center; white-space:nowrap; }
+  .stage > p { margin:0 0 14px; font-size:15px; }
+  .stage strong { font-weight:700; }
+
+  /* terminal / command block */
+  .term {
+    background: var(--term-bg); border-radius:10px; overflow:hidden; margin:4px 0 16px;
+    box-shadow: var(--shadow); border:1px solid rgba(0,0,0,.35);
+  }
+  .term-bar { display:flex; align-items:center; gap:7px; padding:9px 14px; border-bottom:1px solid rgba(255,255,255,.07); }
+  .term-bar .d { width:11px; height:11px; border-radius:50%; }
+  .term-bar .d.r{background:#e06c60}.term-bar .d.y{background:#e0b45b}.term-bar .d.g{background:#84c568}
+  .term-bar .label { margin-left:8px; font-family:var(--mono); font-size:11px; color: var(--term-dim); letter-spacing:.05em; }
+  .term pre { margin:0; padding:14px 16px; overflow-x:auto; font-family:var(--mono); font-size:13px; line-height:1.7; color: var(--term-ink); }
+  .term .p { color: var(--term-accent); }           /* prompt sign */
+  .term .c { color: var(--term-cmd); }               /* command */
+  .term .o { color: var(--term-dim); }               /* output/comment */
+
+  /* try / prompt box */
+  .try, .expect, .cp, .pit { border-radius:10px; padding:14px 16px 14px 18px; margin:4px 0 16px; position:relative; }
+  .try { background: var(--accent-tint); border:1px solid var(--rule); border-left:3px solid var(--accent); }
+  .expect { background: var(--panel); border:1px solid var(--rule); box-shadow: var(--shadow); }
+  .cp { background: var(--ok-tint); border:1px solid var(--ok-rule); }
+  .pit { background: var(--warn-tint); border:1px solid var(--warn-rule); }
+  .lbl { font-family: var(--mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; display:block; margin-bottom:8px; }
+  .try .lbl { color: var(--accent); }
+  .expect .lbl { color: var(--ink-soft); }
+  .cp .lbl { color: var(--ok); }
+  .pit .lbl { color: var(--warn); }
+  .try p, .expect p, .cp p, .pit p { margin:0 0 8px; font-size:14px; }
+  .try p:last-child, .expect p:last-child, .cp p:last-child, .pit p:last-child { margin-bottom:0; }
+  .paste {
+    font-family: var(--mono); font-size:12.5px; line-height:1.65; color: var(--ink);
+    background: var(--paper); border:1px dashed var(--accent-2); border-radius:8px; padding:11px 13px; margin-top:4px;
+    white-space:pre-wrap; word-break:break-word;
+  }
+  .paste b { color: var(--accent); font-weight:700; }
+  .inlinecmd { font-family: var(--mono); font-size:12.5px; background: var(--accent-tint); color: var(--accent); padding:1px 6px; border-radius:4px; }
+  .pit ul, .expect ul { margin:6px 0 0; padding-left:20px; }
+  .pit li, .expect li { font-size:13.5px; margin-bottom:5px; }
+  .expect li b, .pit li b { color: var(--ink); }
+
+  /* checklist */
+  .checklist { border:1px solid var(--rule); border-radius:12px; background: var(--panel); padding:20px 22px; box-shadow: var(--shadow); }
+  .checklist h2 { margin:0 0 14px; font-size:18px; }
+  .checklist ol { margin:0; padding:0; list-style:none; display:grid; gap:9px; }
+  .checklist li { display:grid; grid-template-columns:22px 1fr; gap:12px; align-items:start; font-size:14px; }
+  .checklist li::before { content:""; width:18px; height:18px; margin-top:3px; border:2px solid var(--accent-2); border-radius:5px; }
+  .checklist code { font-family: var(--mono); font-size:12px; background: var(--accent-tint); color: var(--accent); padding:1px 5px; border-radius:4px; }
+
+  footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--rule); font-family: var(--mono); font-size:11.5px; color: var(--ink-soft); line-height:1.7; }
+  a { color: var(--accent); }
+
+  @media print {
+    :root {
+      --paper:#fff; --panel:#fff; --ink:#14181d; --ink-soft:#4a545f; --rule:#c9ced6;
+      --accent:#1f3f68; --accent-2:#35618f; --accent-tint:#eef2f7; --warn:#7a4710; --warn-tint:#f7efe1; --warn-rule:#d8bd8c;
+      --ok:#265a3a; --ok-tint:#eaf3ee; --ok-rule:#bcd9c8; --grid:rgba(31,63,104,.05); --shadow:none;
+      --term-bg:#141a21; --term-ink:#e4ebf3; --term-dim:#93a3b6; --term-accent:#8fbdf0; --term-cmd:#a9d6ac;
+    }
+    body { background:#fff; }
+    .sheet { padding:0; max-width:100%; }
+    header,.prereq,.term,.try,.expect,.cp,.pit,.checklist { box-shadow:none; }
+    .stage,.term,.try,.expect,.cp,.pit,.checklist,.prereq { break-inside: avoid; }
+    h1,h2 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <p class="eyebrow"><span class="dot"></span>ハンズオン · 基盤部品チーム勉強会 · 2026-07-27</p>
+    <h1>Spec Kit ハンズオン — はじめての spec-driven 開発</h1>
+    <p class="dek">「パスワード強度チェック」という小さなお題を、<strong>init から単体テストまで1周</strong>写経する。読む資料（別紙ハンドアウト）で<em>なぜ</em>を掴んだら、この紙で<em>どうやるか</em>を手を動かして覚える。</p>
+    <div class="meta-row">
+      <span class="chip">所要 30〜45分</span>
+      <span class="chip">対象 初学者OK</span>
+      <span class="chip">成果物 仕様＋実装＋テスト一式</span>
+    </div>
+    <div class="prereq">
+      <h3>▪ はじめる前に（用意するもの）</h3>
+      <ul>
+        <li><b>Claude Code</b> が使える状態</li>
+        <li><b>uv</b>（Python製ツール管理）… 未導入なら <a href="https://docs.astral.sh/uv/">docs.astral.sh/uv</a>。確認は <code>uv --version</code></li>
+        <li><b>git</b> と、<b>空のフォルダ</b>（※自分の本番リポジトリは汚さない。練習用に新規作成する）</li>
+        <li>Java(JUnit) か TypeScript(Jest) のどちらか一方が動く環境（実装の確認用）</li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="stage-head"><span class="stage-badge">STEP 0</span><h2>CLIを入れて、練習用プロジェクトを作る</h2><span class="time">約5分</span></div>
+    <p>Spec Kit の本体（<span class="inlinecmd">specify</span> コマンド）を入れ、練習用フォルダを初期化する。<strong>本番リポジトリではなく空フォルダで</strong>やること。</p>
+    <div class="term">
+      <div class="term-bar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="label">terminal</span></div>
+<pre><span class="o"># 1) Spec Kit CLI を入れる（PyPI版が最簡）</span>
+<span class="p">$</span> <span class="c">uv tool install specify-cli</span>
+
+<span class="o"># 2) Claude Code の正確な連携キーを確認する</span>
+<span class="p">$</span> <span class="c">specify integration list</span>
+
+<span class="o"># 3) 練習用プロジェクトを初期化（キーは上で確認した値。通常は claude）</span>
+<span class="p">$</span> <span class="c">specify init pw-strength-demo --integration claude</span>
+<span class="p">$</span> <span class="c">cd pw-strength-demo</span></pre>
+    </div>
+    <div class="cp">
+      <span class="lbl">✓ チェックポイント</span>
+      <p>プロジェクト内で Claude Code を起動し、<span class="inlinecmd">/</span> を打ったとき候補に <span class="inlinecmd">/speckit.constitution</span> などが並べばOK。</p>
+    </div>
+    <div class="pit">
+      <span class="lbl">⚠ つまずきポイント</span>
+      <ul>
+        <li><b>コマンドが出ない</b> → Claude Code を一度再起動。それでも出なければ init 時の <span class="inlinecmd">--integration</span> キーが違う可能性。<span class="inlinecmd">specify integration list</span> で正しい値を確認。</li>
+        <li><b>uv が無いと言われる</b> → 先に uv を入れる（上のリンク）。<span class="inlinecmd">uv --version</span> が通ることを確認。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head"><span class="stage-badge">STEP 1</span><h2><span class="inlinecmd" style="font-size:15px">/speckit.constitution</span> — 先にルールを決める</h2><span class="time">約4分</span></div>
+    <p>プロジェクトの「憲法」＝これから全工程で守る原則を最初に固定する。<strong>一度書けば以降ずっと効く</strong>。うちのチームなら「規約」をここに一度入れておくイメージ。</p>
+    <div class="try">
+      <span class="lbl">▶ やってみる（Claude Codeにそのまま貼る）</span>
+      <div class="paste"><b>/speckit.constitution</b> コード品質とテストを最優先の原則にする。すべての公開関数には単体テストを必須とする。公開APIは入力と戻り値の型を明示する。外部ライブラリへの依存は最小限にする。</div>
+    </div>
+    <div class="expect">
+      <span class="lbl">期待される結果</span>
+      <p>プロジェクトの規約ファイル（<span class="inlinecmd">.specify/</span> 配下）が作られる。以降の <span class="inlinecmd">/speckit.*</span> はこの原則を踏まえて動く。<b>迷ったら</b>「作成・更新したファイルを教えて」とClaude Codeに聞けばよい。</p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head"><span class="stage-badge">STEP 2</span><h2><span class="inlinecmd" style="font-size:15px">/speckit.specify</span> — 何を作るか（what と why だけ）</h2><span class="time">約7分</span></div>
+    <p><strong>ここで技術スタックは書かない。</strong>「何を」「なぜ」だけ。実装方法（how）は後の <span class="inlinecmd">/speckit.plan</span> の仕事。初学者がやりがちな「いきなり実装を書く」を、ツールが構造で止めてくれる。</p>
+    <div class="try">
+      <span class="lbl">▶ やってみる</span>
+      <div class="paste"><b>/speckit.specify</b> パスワードの強度を判定する再利用可能な関数を作りたい。入力は文字列1つ、出力は weak / medium / strong の3段階。特定のUIやフレームワークには依存しない汎用ユーティリティにする。何を作るか（whatとwhy）だけを仕様にし、技術スタックはまだ指定しない。</div>
+    </div>
+    <div class="expect">
+      <span class="lbl">期待される結果</span>
+      <p><span class="inlinecmd">specs/</span> 配下に仕様ファイル（<span class="inlinecmd">spec.md</span> など）ができ、要求とユーザーストーリーが文章化される。</p>
+    </div>
+    <div class="cp">
+      <span class="lbl">✓ チェックポイント</span>
+      <p>仕様の中に「入力・出力・3段階の意味」が書かれているか、ざっと読む。技術（言語やライブラリ）の話が混ざっていなければ正しい。</p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head"><span class="stage-badge">STEP 3</span><h2><span class="inlinecmd" style="font-size:15px">/speckit.clarify</span> — 曖昧さを潰す ★最重要</h2><span class="time">約8分</span></div>
+    <p>実行すると <strong>Claude Code の方から質問が返ってくる</strong>。ここが我々の「受入条件深掘り」に相当する段階で、<strong>初学者ほど効果が大きい</strong>。曖昧なまま実装に進ませないためのゲート。</p>
+    <div class="try">
+      <span class="lbl">▶ やってみる</span>
+      <div class="paste"><b>/speckit.clarify</b></div>
+      <p style="margin-top:10px; font-size:13.5px; color:var(--ink-soft);">→ 返ってくる質問に、自分の言葉で答えていく。例えばこんな論点を聞かれる：</p>
+    </div>
+    <div class="expect">
+      <span class="lbl">聞かれそうな論点（答えを用意しておく）</span>
+      <ul>
+        <li><b>最低文字数</b>は何文字から有効？（例：8文字未満は無条件で weak）</li>
+        <li><b>数字・記号・大文字小文字</b>の組み合わせ要件は？（例：3種類以上で strong）</li>
+        <li><b>空文字・null</b>の扱いは？（例外を投げる？ weak扱い？）</li>
+        <li>medium と strong の<b>境界</b>はどこ？</li>
+      </ul>
+    </div>
+    <div class="pit">
+      <span class="lbl">⚠ つまずきポイント</span>
+      <p><b>このステップを飛ばすのが一番もったいない。</b>ここで詰めた分だけ後工程の手戻りが消える。答えに迷う論点は、そのまま「サブリーダーに確認すべき要件」＝ボトルネックの正体。</p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head"><span class="stage-badge">STEP 4</span><h2><span class="inlinecmd" style="font-size:15px">/speckit.plan</span> — ここで初めて技術を決める</h2><span class="time">約5分</span></div>
+    <p>仕様が固まってから、実装方法（言語・ライブラリ・設計）を指定する。自分の担当に合わせてどちらか一方でよい。</p>
+    <div class="try">
+      <span class="lbl">▶ やってみる（バックエンド / JUnit）</span>
+      <div class="paste"><b>/speckit.plan</b> Java 21 と JUnit 5 で実装する。外部ライブラリは使わず標準ライブラリのみ。関数は純粋関数として副作用を持たせない。</div>
+    </div>
+    <div class="try">
+      <span class="lbl">▶ やってみる（フロントエンド / Jest）</span>
+      <div class="paste"><b>/speckit.plan</b> TypeScript と Jest で実装する。依存ライブラリなし。関数は副作用のない純粋関数にする。</div>
+    </div>
+    <div class="expect">
+      <span class="lbl">期待される結果</span>
+      <p>設計・アーキテクチャをまとめた <span class="inlinecmd">plan.md</span> ができる。</p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head"><span class="stage-badge">STEP 5</span><h2><span class="inlinecmd" style="font-size:15px">/speckit.tasks</span> — 番号付きタスクに割る</h2><span class="time">約3分</span></div>
+    <div class="try">
+      <span class="lbl">▶ やってみる</span>
+      <div class="paste"><b>/speckit.tasks</b></div>
+    </div>
+    <div class="expect">
+      <span class="lbl">期待される結果</span>
+      <p><span class="inlinecmd">tasks.md</span> に、実装を小さく分割した番号付きのタスク一覧ができる。1タスクずつ着手できる形。</p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head"><span class="stage-badge">STEP 6</span><h2><span class="inlinecmd" style="font-size:15px">/speckit.implement</span> — 実装＋テスト（各ステップで人間レビュー）</h2><span class="time">約8分</span></div>
+    <p>タスクを1つずつ実装させる。<strong>各差分を必ず自分の目で読む</strong> — これが省略不可の人間レビューゲート。constitution で「テスト必須」と決めたので、単体テストも一緒に生成される。</p>
+    <div class="try">
+      <span class="lbl">▶ やってみる</span>
+      <div class="paste"><b>/speckit.implement</b></div>
+    </div>
+    <div class="term">
+      <div class="term-bar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="label">terminal — テストを回す</span></div>
+<pre><span class="o"># TypeScript / Jest の場合</span>
+<span class="p">$</span> <span class="c">npm test</span>
+
+<span class="o"># Java / JUnit の場合</span>
+<span class="p">$</span> <span class="c">mvn test</span></pre>
+    </div>
+    <div class="cp">
+      <span class="lbl">✓ チェックポイント（ゴール）</span>
+      <p>実装コードと単体テストが生成され、<b>テストがグリーンで通れば1周完了</b>。<span class="inlinecmd">specs/</span> に仕様・計画・タスクが、コード側に実装とテストが残っているはず。</p>
+    </div>
+    <div class="pit">
+      <span class="lbl">⚠ 任意（品質チェック）</span>
+      <p>余力があれば <span class="inlinecmd">/speckit.checklist</span> で「仕様そのものの抜け漏れ」を検査できる（＝英語で書いた仕様の“単体テスト”）。<span class="inlinecmd">/speckit.analyze</span> は仕様・計画・タスクの整合性チェック。</p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head"><span class="stage-badge">STEP 7</span><h2>振り返り — この1周が「Lv3」</h2><span class="time">約3分</span></div>
+    <p>いま回したのは <strong>要件 → 明確化 → 設計 → タスク → 実装 → テスト</strong> の一気通貫。効果測定の <strong>Lv0-3 でいうと、この1周がそのまま Lv3</strong>（別紙・引き継ぎドキュメント参照）。次は<strong>自分の実タスク（小さめの保守1件、または新規部品1件）</strong>で同じ流れを回してみる。かかった時間と「無修正 / 軽微 / 大幅」を記録すれば、そのまま効果測定のデータになる。</p>
+  </div>
+
+  <div class="stage">
+    <div class="checklist">
+      <h2>手元チェックリスト（印刷して横に置く）</h2>
+      <ol>
+        <li><code>uv tool install specify-cli</code> を実行した</li>
+        <li><code>specify init --integration claude</code> で練習用プロジェクトを作った</li>
+        <li>Claude Code で <code>/speckit.*</code> コマンドが出る</li>
+        <li><code>/speckit.constitution</code> でルールを書いた</li>
+        <li><code>/speckit.specify</code> で「何を・なぜ」だけ書いた（技術は書かない）</li>
+        <li><code>/speckit.clarify</code> の質問に全部答えた ★飛ばさない</li>
+        <li><code>/speckit.plan</code> で言語・テスト（JUnit / Jest）を指定した</li>
+        <li><code>/speckit.tasks</code> でタスクに分割した</li>
+        <li><code>/speckit.implement</code> で実装し、各差分をレビューした</li>
+        <li>単体テストがグリーンで通った</li>
+      </ol>
+    </div>
+  </div>
+
+  <footer>
+    別紙「SDD勉強会ハンドアウト」（なぜSDDか）と対で使う実践編。コマンドは2026-07時点の <span style="color:var(--accent)">/speckit.*</span> 名前空間。<br>
+    Spec Kit は実験的ツールでAPIが変わることがある。挙動が資料と違うときは <span style="color:var(--accent)">specify integration list</span> と各コマンドの最新版を確認のこと。バージョンを固定したい場合は <span style="color:var(--accent)">uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@vX.Y.Z</span>。
+  </footer>
+</div>
+
+</body>
+</html>
