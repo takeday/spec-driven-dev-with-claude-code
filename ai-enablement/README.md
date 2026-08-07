@@ -27,13 +27,25 @@ AIは問いの内側でしか答えません。加えて、部下が何に詰ま
 | [`tacit-knowledge-taxonomy.md`](./tacit-knowledge-taxonomy.md) | 分類の叩き台 | 「二の矢」6型 + 介入点マップ。ミント / アドラー / サイモン / ベゾス / トヨタ / GTD / 安宅など、**AI以前**のビジネススキル文献から起こした骨格 |
 | [`tanebi-workshop-kit.md`](./tanebi-workshop-kit.md) | 実行キット | 暗黙知のペア(状況→返し)をまとめて採取する90分ワークショップ。事前送付文・進行台本・質問カード・記録シート・失敗モード対処 |
 | [`verification-burden-casebook.md`](./verification-burden-casebook.md) | ケース集 | 検証負担(verification burden / botsitting)を軸にした6ケース。**実採取1件 + 構成例5件** |
+| [`study-group-curriculum.md`](./study-group-curriculum.md) | カリキュラム | 1回30分・継続開催の勉強会設計。第0回〜第6回 + 第2期(事例持ち寄り)の回し方、計測、運営上の失敗モード |
+| [`study-sessions.html`](./study-sessions.html) | セッション資料 | 上記カリキュラムの当日用。各回の演習指示文・共有の問い・第0回ワークシート・ファシリ用チェックリスト。**ブラウザで開くだけ**(単一HTML・ライト/ダーク・A4印刷対応) |
 
 ## 読む順番
+
+**勉強会をやる人**
+
+```
+1. study-group-curriculum.md  … 全体設計と各回のねらい
+2. study-sessions.html        … 当日はこれを投影・印刷する
+3. verification-burden-casebook.md … 教材本体(参加者に配る)
+```
+
+**枠組みから理解したい人**
 
 ```
 1. tacit-knowledge-taxonomy.md   … 何を採るのかの枠組み(介入点マップだけでも可)
 2. verification-burden-casebook.md … 採れたものがどう見えるかの見本
-3. tanebi-workshop-kit.md        … 実際に採りに行く手順
+3. tanebi-workshop-kit.md        … 経験者から採りに行く手順(勉強会とは別枠)
 ```
 
 ## 重要な注意
