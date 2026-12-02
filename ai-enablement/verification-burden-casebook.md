@@ -28,10 +28,10 @@ botsitting)を、実務上どう回避しているかのケース集。
 
 | 観測 | 出所 |
 |---|---|
-| 平均的なワーカーが週6.4時間を「botsitting」に費やす(文脈の貼り直し、出力の監視、デバッグ、自信満々に間違った答えの後始末)。自分で成果物を作る時間より長い | Product Impact / AI Index 2026 報道 |
-| AIで節約した時間の約半分が出力の修正に消える。財務専門職の48%が週15時間以上を検証に費やす | Workday調査(CFO.com報道) |
-| 検証時間を差し引いた正味の時間短縮は週16分程度 | TechRadar報道 |
-| 検証負荷は認知的疲労を生み、**時間的プレッシャー下でむしろ監視が緩む**(最も失敗しやすい場面でチェックが甘くなる) | ACM CHI 2026 "When Help Hurts: Verification Load and Fatigue with AI Coding Assistants"(査読論文) |
+| 平均的なデジタルワーカーが週6.4時間を「botsitting」に費やす(文脈の貼り直し、出力の確認、デバッグ、やり直し、自信満々に間違った答えの後始末)。AIを使って実際に成果物を作る時間より長い | [Glean Work AI Index 2026](https://www.glean.com/work-ai-institute/reports/work-ai-index)(6,000人、自己申告) |
+| AIで節約した時間の37%が、出力の手直しに消える | Workday調査(3,200人、[CFO.com報道](https://www.cfo.com/news/almost-half-of-time-saved-using-ai-is-spent-correcting-outputs-cfo-ai-use-errors-workday-report-/810018/)) |
+| 検証時間を差し引いた正味は、経営層で週16分の得、一般の利用者では週14分の損 | [Foxit調査](https://www.prnewswire.com/news-releases/research-finds-89-of-executives-say-ai-boosts-productivity-yet-only-gain-16-minutes-weekly-302710354.html)(利用者1,000人・経営層400人、自己申告) |
+| AI支援で作業負荷と時間は減り、正確さも上がった。一方で検証の負荷が、課題を重ねるにつれて増えるストレス・疲労の**一部を説明した** | ACM CHI 2026 ["When Help Hurts: Verification Load and Fatigue with AI Coding Assistants"](https://doi.org/10.1145/3772318.3791176)(60人、査読論文。要旨で確認) |
 
 > 数字の扱いについて。上表のうち査読を経ているのはCHI論文のみで、他はベンダー
 > 調査・媒体報道です。調査ごとに値の幅が大きいため、**桁感としては使えますが
@@ -96,7 +96,6 @@ AIの回答は筋が通っているように見えるが、正しいか確かめ
 
 **やりがちな対応**
 全文をゼロから検算する。あるいは、面倒なのでそのまま採用する。
-CHI 2026の知見どおり、締切が近いほど後者に倒れる。
 
 **返し**
 > 「この回答のうち、間違っている可能性が最も高い箇所を3つ。理由も1行ずつ」
