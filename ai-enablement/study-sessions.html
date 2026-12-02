@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>検証負担ゼロ化 勉強会 — セッション資料</title>
+<style>
+  :root {
+    --paper: #f5f6f9; --panel: #ffffff; --ink: #191d23; --ink-soft: #545f6d;
+    --rule: #dde1e8; --accent: #274b78; --accent-2: #3f6ea5; --accent-tint: #e9eef5;
+    --warn: #8f5411; --warn-tint: #f6ecdb; --warn-rule: #e3c896;
+    --ok: #2f6b47; --ok-tint: #e7f1ea; --ok-rule: #b9d8c5;
+    --grid: rgba(39, 75, 120, 0.06);
+    --shadow: 0 1px 2px rgba(25,29,35,.04), 0 8px 28px rgba(25,29,35,.06);
+    --sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", "Consolas", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #12161b; --panel: #1a1f26; --ink: #e8ebf0; --ink-soft: #9aa5b3;
+      --rule: #2b323c; --accent: #7fa8d8; --accent-2: #9cbde3; --accent-tint: #1b2531;
+      --warn: #e0a867; --warn-tint: #241d12; --warn-rule: #4a3a1f;
+      --ok: #7fc79b; --ok-tint: #152218; --ok-rule: #274435;
+      --grid: rgba(127, 168, 216, 0.07);
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --paper: #f5f6f9; --panel: #ffffff; --ink: #191d23; --ink-soft: #545f6d;
+    --rule: #dde1e8; --accent: #274b78; --accent-2: #3f6ea5; --accent-tint: #e9eef5;
+    --warn: #8f5411; --warn-tint: #f6ecdb; --warn-rule: #e3c896;
+    --ok: #2f6b47; --ok-tint: #e7f1ea; --ok-rule: #b9d8c5;
+    --grid: rgba(39,75,120,.06); --shadow: 0 1px 2px rgba(25,29,35,.04), 0 8px 28px rgba(25,29,35,.06);
+  }
+  :root[data-theme="dark"] {
+    --paper: #12161b; --panel: #1a1f26; --ink: #e8ebf0; --ink-soft: #9aa5b3;
+    --rule: #2b323c; --accent: #7fa8d8; --accent-2: #9cbde3; --accent-tint: #1b2531;
+    --warn: #e0a867; --warn-tint: #241d12; --warn-rule: #4a3a1f;
+    --ok: #7fc79b; --ok-tint: #152218; --ok-rule: #274435;
+    --grid: rgba(127,168,216,.07); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--sans); line-height: 1.72; -webkit-font-smoothing: antialiased;
+    font-feature-settings: "palt" 1;
+  }
+  .sheet { max-width: 860px; margin: 0 auto; padding: clamp(28px,5vw,60px) clamp(20px,5vw,56px) 72px; }
+
+  header {
+    position: relative; padding: 30px; border: 1px solid var(--rule); border-radius: 14px;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 22px 22px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 22px 22px,
+      var(--panel);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  header::before { content:""; position:absolute; inset:0 auto 0 0; width:5px; background: linear-gradient(var(--accent), var(--accent-2)); }
+  .eyebrow {
+    font-family: var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color: var(--accent); margin:0 0 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .eyebrow .dot { width:6px; height:6px; border-radius:50%; background: var(--accent); }
+  h1 { font-size: clamp(24px,4.2vw,34px); line-height:1.28; letter-spacing:-.01em; margin:0 0 10px; text-wrap:balance; font-weight:800; }
+  .dek { font-size: clamp(15px,2.2vw,17px); color: var(--ink-soft); margin:0; max-width:64ch; }
+  .meta-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .chip {
+    font-family: var(--mono); font-size:11.5px; color: var(--accent);
+    background: var(--accent-tint); border:1px solid var(--rule); border-radius:999px; padding:4px 12px;
+  }
+
+  .prereq {
+    margin-top:18px; border:1px solid var(--rule); border-radius:12px; background: var(--panel);
+    padding:18px 20px; box-shadow: var(--shadow);
+  }
+  .prereq h3 { margin:0 0 10px; font-size:14px; font-family: var(--mono); color: var(--accent); letter-spacing:.04em; }
+  .prereq ul { margin:0; padding-left:0; list-style:none; display:grid; gap:6px; }
+  .prereq li { font-size:14px; padding-left:22px; position:relative; }
+  .prereq li::before { content:"▪"; position:absolute; left:4px; color: var(--accent-2); }
+
+  .band { margin-top:34px; border:1px solid var(--rule); border-radius:12px; background:var(--panel); padding:22px 24px; box-shadow:var(--shadow); }
+  .band h2 { margin:0 0 6px; font-size:19px; font-weight:750; }
+  .band > p { margin:0 0 14px; font-size:14.5px; color:var(--ink-soft); }
+
+  table { width:100%; border-collapse:collapse; margin:6px 0 0; font-size:14px; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  th { font-family:var(--mono); font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  td.t { font-family:var(--mono); font-size:12.5px; color:var(--ink-soft); white-space:nowrap; }
+  tr:last-child td { border-bottom:none; }
+
+  .stage { margin-top: 34px; }
+  .stage-head { display:flex; align-items:baseline; gap:14px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--rule); flex-wrap:wrap; }
+  .stage-badge {
+    font-family: var(--mono); font-weight:700; font-size:13px; color: var(--panel);
+    background: var(--accent); border-radius:8px; padding:4px 10px; white-space:nowrap; align-self:center;
+  }
+  .stage-head h2 { font-size: clamp(18px,2.8vw,21px); margin:0; font-weight:750; letter-spacing:-.005em; }
+  .stage-head .time { margin-left:auto; font-family: var(--mono); font-size:12px; color: var(--ink-soft); align-self:center; white-space:nowrap; }
+  .stage > p { margin:0 0 14px; font-size:15px; }
+  .stage strong { font-weight:700; }
+
+  .try, .expect, .cp, .pit { border-radius:10px; padding:14px 16px 14px 18px; margin:4px 0 16px; position:relative; }
+  .try { background: var(--accent-tint); border:1px solid var(--rule); border-left:3px solid var(--accent); }
+  .expect { background: var(--panel); border:1px solid var(--rule); box-shadow: var(--shadow); }
+  .cp { background: var(--ok-tint); border:1px solid var(--ok-rule); }
+  .pit { background: var(--warn-tint); border:1px solid var(--warn-rule); }
+  .lbl { font-family: var(--mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; display:block; margin-bottom:8px; }
+  .try .lbl { color: var(--accent); }
+  .expect .lbl { color: var(--ink-soft); }
+  .cp .lbl { color: var(--ok); }
+  .pit .lbl { color: var(--warn); }
+  .try p, .expect p, .cp p, .pit p { margin:0 0 8px; font-size:14px; }
+  .try p:last-child, .expect p:last-child, .cp p:last-child, .pit p:last-child { margin-bottom:0; }
+  .pit ul, .expect ul, .cp ul { margin:6px 0 0; padding-left:20px; }
+  .pit li, .expect li, .cp li { font-size:13.5px; margin-bottom:5px; }
+
+  .paste {
+    font-family: var(--mono); font-size:13.5px; line-height:1.7; color: var(--ink);
+    background: var(--paper); border:1px dashed var(--accent-2); border-radius:8px; padding:13px 15px; margin-top:4px;
+    white-space:pre-wrap; word-break:break-word;
+  }
+  .paste b { color: var(--accent); font-weight:700; }
+
+  /* 共有で聞く問い */
+  .qs { border:1px solid var(--rule); border-radius:10px; background:var(--panel); padding:14px 16px; margin:4px 0 16px; box-shadow:var(--shadow); }
+  .qs .lbl { color:var(--ink-soft); }
+  .qs ol { margin:0; padding-left:20px; }
+  .qs li { font-size:14px; margin-bottom:6px; }
+  .qs li:last-child { margin-bottom:0; }
+  .qs li b { color:var(--accent); }
+
+  /* 6型グリッド */
+  .typegrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
+  @media (max-width:640px){ .typegrid { grid-template-columns:1fr 1fr; } }
+  .ty { border:1px solid var(--rule); border-radius:10px; background:var(--panel); padding:13px 14px; }
+  .ty .n { font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--accent); display:block; margin-bottom:4px; }
+  .ty .nm { font-size:14.5px; font-weight:700; display:block; margin-bottom:3px; }
+  .ty .d { font-size:12.5px; color:var(--ink-soft); line-height:1.6; }
+
+  /* ワークシート */
+  .ws { border:1px solid var(--rule); border-radius:12px; background:var(--panel); padding:20px 22px; box-shadow:var(--shadow); margin:4px 0 16px; }
+  .ws h3 { margin:0 0 4px; font-size:16px; }
+  .ws .sub { margin:0 0 12px; font-size:13px; color:var(--ink-soft); }
+  .ws table th:nth-child(2), .ws table td:nth-child(2) { width:84px; }
+  .ws table th:nth-child(3), .ws table td:nth-child(3) { width:180px; }
+  .ws .blank td { height:34px; }
+  .ws .cls { font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); }
+  .ws .total td { border-top:2px solid var(--rule); font-weight:700; }
+
+  .checklist { border:1px solid var(--rule); border-radius:12px; background: var(--panel); padding:20px 22px; box-shadow: var(--shadow); margin-top:34px; }
+  .checklist h2 { margin:0 0 4px; font-size:18px; }
+  .checklist .sub { margin:0 0 14px; font-size:13px; color:var(--ink-soft); }
+  .checklist ol { margin:0; padding:0; list-style:none; display:grid; gap:9px; }
+  .checklist li { display:grid; grid-template-columns:22px 1fr; gap:12px; align-items:start; font-size:14px; }
+  .checklist li::before { content:""; width:18px; height:18px; margin-top:3px; border:2px solid var(--accent-2); border-radius:5px; }
+
+  footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--rule); font-family: var(--mono); font-size:11.5px; color: var(--ink-soft); line-height:1.7; }
+  a { color: var(--accent); }
+  .k { font-family:var(--mono); font-size:12.5px; background:var(--accent-tint); color:var(--accent); padding:1px 6px; border-radius:4px; }
+
+  @media print {
+    :root {
+      --paper:#fff; --panel:#fff; --ink:#14181d; --ink-soft:#4a545f; --rule:#c9ced6;
+      --accent:#1f3f68; --accent-2:#35618f; --accent-tint:#eef2f7; --warn:#7a4710; --warn-tint:#f7efe1; --warn-rule:#d8bd8c;
+      --ok:#265a3a; --ok-tint:#eaf3ee; --ok-rule:#bcd9c8; --grid:rgba(31,63,104,.05); --shadow:none;
+    }
+    body { background:#fff; }
+    .sheet { padding:0; max-width:100%; }
+    header,.prereq,.band,.try,.expect,.cp,.pit,.checklist,.ws,.qs { box-shadow:none; }
+    .stage,.band,.try,.expect,.cp,.pit,.checklist,.ws,.qs,.prereq { break-inside: avoid; }
+    h1,h2 { break-after: avoid; }
+    .pagebreak { break-before: page; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header>
+    <p class="eyebrow"><span class="dot"></span>セッション資料 · 検証負担ゼロ化 勉強会</p>
+    <h1>AIの出力を、読まずに捌く</h1>
+    <p class="dek">生成AIで<strong>調べれば分かることは人に聞かなくてよくなった</strong>。その代わり、出力を確認する時間が増えている。この会では、出力が届いた<em>後</em>の負担を削る型を、毎回1つずつ実際に試す。<strong>聞く会ではなく、手を動かす会</strong>。</p>
+    <div class="meta-row">
+      <span class="chip">1回 30分</span>
+      <span class="chip">第1期 全6回 + 導入</span>
+      <span class="chip">対象 非エンジニア含む</span>
+      <span class="chip">人数 6〜10名</span>
+    </div>
+    <div class="prereq">
+      <h3>▪ 毎回の持ち物（第1回以降・必須）</h3>
+      <ul>
+        <li><b>直近で受け取った「読むのが重かったAIの出力」を1つ</b>、その場で開ける状態で</li>
+        <li>長くて後回しにしたもの、難しくて判断を保留したものが最適。<b>きれいな例である必要はない</b></li>
+        <li>これがないと10分の演習に参加できない。処理しきれていないものほど向いている</li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="band">
+    <h2>この30分の使い方（全回共通）</h2>
+    <p>説明を5分に切らないと演習が消える。演習が消えると、参加者は「分かった」まま何も変わらない。<strong>足したくなるが、足した分だけ効果が落ちる。</strong></p>
+    <table>
+      <tr><th>時間</th><th>内容</th><th>進行の要点</th></tr>
+      <tr><td class="t">0-3分</td><td><b>チェックイン</b><br>前回の型を使ったか・数字2つ</td><td>挙手と数字だけ。発言させない</td></tr>
+      <tr><td class="t">3-8分</td><td><b>今回の型</b><br>説明1枚 + ケース1件</td><td>5分厳守。質疑は後回し</td></tr>
+      <tr><td class="t">8-18分</td><td><b>実演習</b><br>持参物にその場で型を適用</td><td>ファシリは巡回。口を出さない</td></tr>
+      <tr><td class="t">18-26分</td><td><b>共有</b><br>2人1組 → 全体に1〜2件</td><td><b>ここが生産物。</b>新ケースを記録する</td></tr>
+      <tr><td class="t">26-30分</td><td><b>記録と宿題</b></td><td>次回までに実務で1回使う</td></tr>
+    </table>
+    <div class="cp" style="margin-top:16px;">
+      <span class="lbl">✓ ファシリテーターが巡回中に言っていいのは1つだけ</span>
+      <p>「<b>今、何か省略しませんでしたか?</b>」 — 教えたくなっても、これ以外は言わない。</p>
+    </div>
+  </div>
+
+  <!-- ============ 第0回 ============ -->
+  <div class="stage pagebreak">
+    <div class="stage-head"><span class="stage-badge">第0回</span><h2>自分の検証負担を、可視化する</h2><span class="time">30分</span></div>
+    <p>型は教えない回。<strong>先に「自分がどれだけ確認に時間を使っているか」を見えるようにする。</strong>この痛みが見えていない状態で型を渡しても「ふーん」で終わる。持ち物は不要、紙とペンだけで成立する。</p>
+
+    <div class="try">
+      <span class="lbl">▶ 冒頭に読み上げる（5分）</span>
+      <p>生成AIで調べれば分かることは、もう人に聞かなくてよくなりました。その代わり、出力を<b>確認する</b>時間が増えています。ある調査では、節約した時間の半分近くが確認作業に消えているとされます。</p>
+      <div class="paste"><b>問いが立ったらAI。立っていないなら人。</b></div>
+      <p style="margin-top:10px;">自分が何を聞けばいいか分かっていない状態は、AIに投げられません。この会では、出力が届いた<b>後</b>の負担を削る型を、毎回1つずつ実際に試します。</p>
+    </div>
+
+    <div class="ws">
+      <h3>ワークシート — 先週、確認に溶けた時間（10分）</h3>
+      <p class="sub">直近1週間を思い出して、AIの出力を確認するのに使った時間を作業ごとに書き出す。正確でなくてよい。思い出せるものだけでよい。</p>
+      <table>
+        <tr><th>どの作業で</th><th>おおよそ</th><th>何に使った時間か</th></tr>
+        <tr class="blank"><td></td><td></td><td class="cls">読解 / 監視 / 後始末 / 遅延</td></tr>
+        <tr class="blank"><td></td><td></td><td class="cls">読解 / 監視 / 後始末 / 遅延</td></tr>
+        <tr class="blank"><td></td><td></td><td class="cls">読解 / 監視 / 後始末 / 遅延</td></tr>
+        <tr class="blank"><td></td><td></td><td class="cls">読解 / 監視 / 後始末 / 遅延</td></tr>
+        <tr class="blank"><td></td><td></td><td class="cls">読解 / 監視 / 後始末 / 遅延</td></tr>
+        <tr class="total"><td>合計</td><td></td><td class="cls">← これが今日のベースライン</td></tr>
+      </table>
+    </div>
+
+    <div class="expect">
+      <span class="lbl">4分類の意味（共有パートで参加者自身に気づかせる・7分）</span>
+      <ul>
+        <li><b>読解</b> … 出てきたものを読んで理解するのにかかった時間</li>
+        <li><b>監視</b> … 合っているかを確かめるのにかかった時間</li>
+        <li><b>後始末</b> … 自信満々に間違っていた答えを直すのにかかった時間</li>
+        <li><b>遅延</b> … 決めきれずに持ち越した分。翌日また最初から読み直した時間を含む</li>
+      </ul>
+      <p style="margin-top:10px;">こちらから説明せず、書き出したものを<b>参加者自身に分類させる</b>こと。「自分の3時間は読解だった」と気づいた人が、第1回を「自分の3時間を削る話」として聞くようになる。</p>
+    </div>
+
+    <div class="band" style="margin-top:8px;">
+      <h2>次回から削りに行く6つ</h2>
+      <p>一覧を見せるだけ。<strong>解説はしない（30秒）。</strong>ここで説明すると第1回以降の演習が「知ってる話の反復」になる。</p>
+      <div class="typegrid">
+        <div class="ty"><span class="n">第1回</span><span class="nm">宛先の変更</span><span class="d">誰向けの形で出させるか</span></div>
+        <div class="ty"><span class="n">第2回</span><span class="nm">行動への変換</span><span class="d">理解を飛ばして次の一歩へ</span></div>
+        <div class="ty"><span class="n">第3回</span><span class="nm">検証の外注</span><span class="d">疑う場所を特定させる</span></div>
+        <div class="ty"><span class="n">第4回</span><span class="nm">構造の先取り</span><span class="d">地図を先に取る</span></div>
+        <div class="ty"><span class="n">第5回</span><span class="nm">要求水準の再設定</span><span class="d">そもそも全部読まない</span></div>
+        <div class="ty"><span class="n">第6回</span><span class="nm">対案との差分</span><span class="d">判断を照合作業に変える</span></div>
+      </div>
+    </div>
+
+    <div class="cp">
+      <span class="lbl">✓ 最後の3分</span>
+      <ul>
+        <li>ケース集（<span class="k">verification-burden-casebook.md</span>）を配布。<b>読むのは宿題</b>。会の時間は使わない</li>
+        <li>第1回からの持ち物ルールを伝える。前日にリマインドを送る旨も予告する</li>
+        <li>合計時間は各自で控えてもらう。最終回に見比べる</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ 第1回 ============ -->
+  <div class="stage pagebreak">
+    <div class="stage-head"><span class="stage-badge">第1回</span><h2>型1 — 宛先の変更</h2><span class="time">30分</span></div>
+    <p><strong>ねらい:</strong> 「自分で読む」というタスク設計そのものを捨てる。宛先を指定すると、粒度・専門用語の可否・省略してよい前提が自動的に決まるので、要約の仕方を自分で考えなくてよくなる。<br><strong>使うケース:</strong> ケース1（この集で唯一の実採取）</p>
+
+    <div class="try">
+      <span class="lbl">▶ その場でやる（AIにそのまま貼る・10分）</span>
+      <p>持参した出力に対して、そのまま指示する。</p>
+      <div class="paste">顧客やPMなど（非エンジニア）に報告するために内容を要約して</div>
+      <p style="margin-top:10px;">出てきた要約と元の出力を並べ、<b>判断に必要な情報が残っているか</b>を確認する。</p>
+    </div>
+
+    <div class="qs">
+      <span class="lbl">共有で聞く問い</span>
+      <ol>
+        <li>要約だけで決められましたか?</li>
+        <li><b>原文に戻る必要があったのは、どの部分ですか?</b></li>
+      </ol>
+    </div>
+
+    <div class="expect">
+      <span class="lbl">2つめが本命</span>
+      <p>ここで出た「戻る必要があった箇所」が、この型の<b>効かない場面</b>を自社の言葉で記述したものになる。ケース1の解像度を上げる最短ルートなので、必ず記録する。</p>
+    </div>
+
+    <div class="cp"><span class="lbl">✓ 宿題</span><p>次回までに実務で1回使う。使った回数は次回のチェックインで聞く。</p></div>
+  </div>
+
+  <!-- ============ 第2回 ============ -->
+  <div class="stage pagebreak">
+    <div class="stage-head"><span class="stage-badge">第2回</span><h2>型6 — 行動への変換</h2><span class="time">30分</span></div>
+    <p><strong>ねらい:</strong> 理解はゴールではなく手段。行動が決まれば、理解しなくてよい部分が残る。6つの中で最も簡単なので、ここで勢いをつける。<br><strong>使うケース:</strong> ケース5</p>
+
+    <div class="try">
+      <span class="lbl">▶ その場でやる（10分）</span>
+      <div class="paste">これを踏まえて、明日の朝いちで私がやるべきことを3つ。
+誰に何を確認するかまで具体的に</div>
+    </div>
+
+    <div class="qs">
+      <span class="lbl">共有で聞く問い</span>
+      <ol>
+        <li>3つのうち、実際にやるものはいくつありましたか?</li>
+        <li><b>出てこなかったのはなぜだと思いますか?</b>（情報が足りないのか、そもそも行動が要らないのか）</li>
+      </ol>
+    </div>
+
+    <div class="pit">
+      <span class="lbl">⚠ この型が効かない場面</span>
+      <p><b>自分が説明責任を負う場面。</b>人に説明したり質問を受けたりする予定があるなら、理解は飛ばせない。行動だけ持って会議に出ると、最初の質問で崩れる。</p>
+    </div>
+
+    <div class="cp"><span class="lbl">✓ 宿題</span><p>次回までに実務で1回使う。</p></div>
+  </div>
+
+  <!-- ============ 第3回 ============ -->
+  <div class="stage pagebreak">
+    <div class="stage-head"><span class="stage-badge">第3回</span><h2>型4 — 検証の外注 <span style="font-size:14px;color:var(--ink-soft);font-weight:600;">／ 本シリーズの本丸</span></h2><span class="time">30分</span></div>
+    <p><strong>ねらい:</strong> 全数検査を抜き取り検査に変える。「どこを疑うべきか」の特定はAIが得意で、「実際に正しいか」の確認は人間が速い。役割を得意な側に寄せる。<br><strong>使うケース:</strong> ケース2</p>
+
+    <div class="try">
+      <span class="lbl">▶ その場でやる（10分）</span>
+      <div class="paste">この回答のうち、間違っている可能性が最も高い箇所を3つ。
+理由も1行ずつ</div>
+      <p style="margin-top:10px;">出てきた3箇所<b>だけ</b>を確認する。それ以外は見ない。</p>
+    </div>
+
+    <div class="qs">
+      <span class="lbl">共有で聞く問い</span>
+      <ol>
+        <li>指摘は当たっていましたか?</li>
+        <li><b>AIが自分で気づけなかった誤りはありましたか?</b></li>
+      </ol>
+    </div>
+
+    <div class="pit">
+      <span class="lbl">⚠ 2つめは必ず聞くこと</span>
+      <p>古い情報・学習範囲外の社内事情・前提の取り違えは、<b>自己申告では出てきません</b>。この限界を伝えずに型だけ渡すと危険です。参加者自身に発見させるための問いなので、飛ばさないでください。</p>
+    </div>
+
+    <div class="cp"><span class="lbl">✓ 宿題</span><p>次回までに実務で1回使う。</p></div>
+  </div>
+
+  <!-- ============ 第4回 ============ -->
+  <div class="stage pagebreak">
+    <div class="stage-head"><span class="stage-badge">第4回</span><h2>型3 — 構造の先取り</h2><span class="time">30分</span></div>
+    <p><strong>ねらい:</strong> 地図があると読む場所を選べる。全体を等しい密度で読むのが最も遅い。<br><strong>使うケース:</strong> ケース6</p>
+
+    <div class="try">
+      <span class="lbl">▶ その場でやる（10分）</span>
+      <p>この回だけ持参物ではなく、<b>新しい調べもの</b>を1つ立てる。いきなり本題を聞かず、まずこう指示する。</p>
+      <div class="paste">まず見出しだけで構造を出して。詳細は後で個別に聞く</div>
+      <p style="margin-top:10px;">構造を見てから、深く読む場所を選ぶ。</p>
+    </div>
+
+    <div class="qs">
+      <span class="lbl">共有で聞く問い</span>
+      <ol>
+        <li>深く読んだのは全体の何割でしたか?</li>
+        <li><b>構造を見てから、聞く内容そのものが変わりましたか?</b></li>
+      </ol>
+    </div>
+
+    <div class="pit">
+      <span class="lbl">⚠ この型が効かない場面</span>
+      <p>短い回答、および一度きりの調べもの。構造化のひと手間を回収できる分量がないと、単に往復が増える。</p>
+    </div>
+
+    <div class="cp"><span class="lbl">✓ 宿題</span><p>次回までに実務で1回使う。</p></div>
+  </div>
+
+  <!-- ============ 第5回 ============ -->
+  <div class="stage pagebreak">
+    <div class="stage-head"><span class="stage-badge">第5回</span><h2>型2 — 要求水準の再設定 <span style="font-size:14px;color:var(--warn);font-weight:600;">／ 安全上の注意が要る回</span></h2><span class="time">30分</span></div>
+    <p><strong>ねらい:</strong> やり直せる判断に、やり直せない判断と同じ精度をかけていないか。トヨタ生産方式でいう「加工そのもののムダ」＝過剰品質にあたる。<br><strong>使うケース:</strong> ケース4</p>
+
+    <div class="try">
+      <span class="lbl">▶ 前半（5分）— 型を渡す前に、判定の練習をする</span>
+      <p>全員が自分の案件について、まずこれを判定する。</p>
+      <div class="paste"><b>この判断、間違えたらやり直せるか?</b></div>
+      <p style="margin-top:10px;">可逆 / 不可逆 / 判断がつかない、の3つに分ける。</p>
+    </div>
+
+    <div class="try">
+      <span class="lbl">▶ 後半（5分）— 可逆と判定した人だけが型を適用する</span>
+      <div class="paste">結論と、私が判断すべき論点だけ3行で</div>
+    </div>
+
+    <div class="qs">
+      <span class="lbl">共有で聞く問い</span>
+      <ol>
+        <li>可逆と判断した根拠は何ですか?</li>
+        <li><b>迷ったものは、どちらに倒しましたか?</b></li>
+      </ol>
+    </div>
+
+    <div class="pit">
+      <span class="lbl">⚠ 必ず口頭で伝えること</span>
+      <p>「3行で」だけを覚えて持ち帰らないでください。<b>不可逆・高影響の判断でこれをやると事故になります。</b>可逆性の見極めとセットでしか使えない型です。</p>
+    </div>
+
+    <div class="cp"><span class="lbl">✓ 宿題</span><p>次回までに実務で1回使う。可逆性の判定だけでもよい。</p></div>
+  </div>
+
+  <!-- ============ 第6回 ============ -->
+  <div class="stage pagebreak">
+    <div class="stage-head"><span class="stage-badge">第6回</span><h2>型5 — 対案との差分</h2><span class="time">30分</span></div>
+    <p><strong>ねらい:</strong> 判断を「生成作業」から「照合作業」に変える。人間は白紙から考えるより、提示された案に賛否を出す方が速くて正確。6つの中で最も難しい。<br><strong>使うケース:</strong> ケース3</p>
+
+    <div class="try">
+      <span class="lbl">▶ その場でやる（10分）</span>
+      <p>持参した出力を<b>読む前に</b>、自分の答えを1行だけ書く。そのうえで指示する。</p>
+      <div class="paste">あなたが決めるならどれ? 理由は1行で</div>
+      <p style="margin-top:10px;">自分の1行と照合し、<b>ズレた点だけ</b>を深掘る。</p>
+    </div>
+
+    <div class="qs">
+      <span class="lbl">共有で聞く問い</span>
+      <ol>
+        <li>一致しましたか?</li>
+        <li><b>一致したとき、それは同意でしたか、それとも思考停止でしたか?</b></li>
+      </ol>
+    </div>
+
+    <div class="pit">
+      <span class="lbl">⚠ この型が効かない場面</span>
+      <p>自分に前提知識が全くない領域。照合するための直感がないと、一致したのか判断を放棄したのか区別がつかず、単なる追認になる。</p>
+    </div>
+
+    <div class="cp">
+      <span class="lbl">✓ この回の最後に必ずやること</span>
+      <ul>
+        <li><b>第2期の輪番表をその場で作る。</b>宿題にすると作られず、翌週に会が消滅する</li>
+        <li>第0回のワークシートを持参してもらい、合計時間を見比べる</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ 第2期 ============ -->
+  <div class="band pagebreak">
+    <h2>第2期 — 事例持ち寄り（第7回以降ずっと）</h2>
+    <p>型を教える回は6回で終わり。以降は<strong>参加者が教材を供給する</strong>形に切り替える。ここに移行できないと、6回目の翌週に会が消える。</p>
+    <table>
+      <tr><th>時間</th><th>内容</th></tr>
+      <tr><td class="t">0-3分</td><td>チェックイン（数字2つ）</td></tr>
+      <tr><td class="t">3-10分</td><td>当番が自分の実採取を1件発表。ケース集のフォーマットで</td></tr>
+      <tr><td class="t">10-20分</td><td>全員がその型を自分の案件で試す</td></tr>
+      <tr><td class="t">20-27分</td><td>共有。<b>効いた／効かなかったを両方出す</b></td></tr>
+      <tr><td class="t">27-30分</td><td>記録。次回の当番確認</td></tr>
+    </table>
+    <div class="cp" style="margin-top:16px;">
+      <span class="lbl">✓ 二度手間を作らない</span>
+      <p>発表フォーマットは <span class="k">verification-burden-casebook.md</span> 末尾の追加テンプレートと同じ。<b>発表がそのままケース集への追記になる。</b></p>
+    </div>
+    <div class="pit" style="margin-top:8px;">
+      <span class="lbl">⚠ 「効かなかった」報告を歓迎する</span>
+      <p>効かない場面の記述こそがケースの信頼性を担保します。<b>成功例だけ集まると現場に信用されません。</b></p>
+    </div>
+  </div>
+
+  <!-- ============ 計測 ============ -->
+  <div class="band">
+    <h2>毎回の計測（チェックインで10秒）</h2>
+    <table>
+      <tr><th>#</th><th>聞くこと</th><th>形式</th></tr>
+      <tr><td class="t">1</td><td>今週、AIの出力を確認するのに使った時間は?</td><td>ざっくり・時間単位</td></tr>
+      <tr><td class="t">2</td><td>前回の型を実際に使った回数は?</td><td>0 / 1-2 / 3回以上 の挙手</td></tr>
+    </table>
+    <div class="pit" style="margin-top:16px;">
+      <span class="lbl">⚠ 数字の扱い</span>
+      <p>自己申告なので、注目されること自体で数字が動きます（ホーソン効果）。<b>絶対値ではなく傾きだけを見てください。</b>「週◯時間削減しました」を社内報告に使うと、後で足元をすくわれます。</p>
+      <p>信頼できるのは2つめです。使われていない型は、教え方か型の記述が悪いということなので、その回をやり直す判断材料になります。</p>
+    </div>
+  </div>
+
+  <!-- ============ 事前リマインド ============ -->
+  <div class="band">
+    <h2>前日リマインド文（そのまま送れます）</h2>
+    <div class="paste">明日の勉強会（30分）、持ち物が1つあります。
+
+直近で受け取った「読むのが重かったAIの出力」を1つ、開ける状態にしてきてください。
+長くて後回しにしたもの、難しくて判断を保留したものが最適です。
+
+きれいな例である必要はありません。むしろ処理しきれていないものほど向いています。
+その場で実際に手を動かすので、これがないと参加しても得るものがありません。</div>
+    <p style="margin-top:12px;font-size:14px;">忘れた人のために、ファシリは<b>共通題材を1つ</b>用意しておく。ただし自分ごとにならないので、あくまで予備。</p>
+  </div>
+
+  <!-- ============ ファシリ用チェックリスト ============ -->
+  <div class="checklist">
+    <h2>ファシリテーター用チェックリスト</h2>
+    <p class="sub">印刷して各回の手元に置く</p>
+    <ol>
+      <li>前日にリマインドを送った</li>
+      <li>忘れた人用の共通題材を1つ用意した</li>
+      <li>記録シートを手元に置いた（<span class="k">tanebi-workshop-kit.md</span> 参照）</li>
+      <li>タイマーを見える場所に置いた ★説明5分を守る唯一の手段</li>
+      <li>説明パートを5分で切った</li>
+      <li>巡回中、「今、何か省略しませんでしたか?」以外を言わなかった</li>
+      <li>共有で出たペアをその場で記録した</li>
+      <li><b>非エンジニアの事例を最低1件、全体共有に上げた</b></li>
+      <li>自分の失敗から先に話した（共有が沈黙したとき）</li>
+      <li>宿題を明示して終わった</li>
+    </ol>
+  </div>
+
+  <footer>
+    教材は同ディレクトリの <span style="color:var(--accent)">verification-burden-casebook.md</span>（ケース集）、
+    <span style="color:var(--accent)">tacit-knowledge-taxonomy.md</span>（型の出典と介入点マップ）、
+    <span style="color:var(--accent)">tanebi-workshop-kit.md</span>（記録シート）と対で使う。<br>
+    ケース集は6件中1件のみが実採取。残りは型分類から起こした構成例であり、<b>第2期の実採取で順次置き換わる前提</b>。
+    背景の数字のうち査読済みは ACM CHI 2026 の論文のみで、他はベンダー調査・媒体報道。桁感としてのみ扱うこと。
+  </footer>
+
+</div>
+</body>
+</html>
